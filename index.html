@@ -1,53 +1,230 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>My Clock</title>
+<title>Clock</title>
 
-    <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: #111;
-            font-family: Arial, sans-serif;
-        }
+<style>
+    * {
+        box-sizing: border-box;
+    }
 
-        #clock {
-            color: white;
-            font-size: 60px;
-            font-weight: bold;
-        }
-    </style>
+    body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #0f0f0f, #202020);
+        color: white;
+        transition: 0.4s;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 600px;
+        text-align: center;
+        padding: 35px 20px;
+        border-radius: 25px;
+        background: rgba(255,255,255,0.08);
+        backdrop-filter: blur(15px);
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+
+    .title {
+        font-size: 20px;
+        margin-bottom: 25px;
+        opacity: 0.8;
+    }
+
+    #clock {
+        font-size: clamp(45px, 12vw, 80px);
+        font-weight: bold;
+        letter-spacing: 3px;
+        text-shadow: 0 0 25px rgba(255,255,255,0.5);
+    }
+
+    #date {
+        margin-top: 15px;
+        font-size: 18px;
+        opacity: 0.75;
+    }
+
+    .buttons {
+        margin-top: 30px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    button {
+        border: none;
+        padding: 12px 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        background: white;
+        color: #111;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        transform: translateY(-2px);
+    }
+
+    .credit {
+        margin-top: 30px;
+        font-size: 14px;
+        line-height: 1.8;
+        opacity: 0.65;
+    }
+
+    .instagram {
+        color: white;
+        font-weight: bold;
+    }
+
+    /* Light mode */
+
+    body.light {
+        background: linear-gradient(135deg, #e8e8e8, #ffffff);
+        color: #111;
+    }
+
+    body.light .container {
+        background: rgba(0,0,0,0.06);
+    }
+
+    body.light .instagram {
+        color: #111;
+    }
+</style>
 </head>
 
 <body>
 
-    <div id="clock">00:00:00</div>
+<div class="container">
 
-    <script>
-        function showTime() {
-            const now = new Date();
+    <div class="title">
+        ⏰ Digital Clock
+    </div>
 
-            let hours = now.getHours();
-            let minutes = now.getMinutes();
-            let seconds = now.getSeconds();
+    <div id="clock">
+        00:00:00
+    </div>
 
-            hours = String(hours).padStart(2, "0");
-            minutes = String(minutes).padStart(2, "0");
-            seconds = String(seconds).padStart(2, "0");
+    <div id="date">
+        Loading date...
+    </div>
 
-            document.getElementById("clock").innerText =
-                hours + ":" + minutes + ":" + seconds;
+    <div class="buttons">
+
+        <button onclick="toggleFormat()">
+            12 / 24 Hour
+        </button>
+
+        <button onclick="toggleTheme()">
+            🌙 / ☀️ Theme
+        </button>
+
+        <button onclick="copyTime()">
+            📋 Copy Time
+        </button>
+
+    </div>
+
+    <div class="credit">
+        <div class="instagram">
+            @mr_sattttuuuu
+        </div>
+
+        <div>
+            Build by Satyam Paswan
+        </div>
+    </div>
+
+</div>
+
+
+<script>
+
+let is24Hour = true;
+
+function updateClock() {
+
+    const now = new Date();
+
+    let hours = now.getHours();
+    let minutes = now.getMinutes();
+    let seconds = now.getSeconds();
+
+    let ampm = "";
+
+    if (!is24Hour) {
+
+        ampm = hours >= 12 ? " PM" : " AM";
+
+        hours = hours % 12;
+
+        if (hours === 0) {
+            hours = 12;
         }
+    }
 
-        showTime();
-        setInterval(showTime, 1000);
-    </script>
+    hours = String(hours).padStart(2, "0");
+    minutes = String(minutes).padStart(2, "0");
+    seconds = String(seconds).padStart(2, "0");
+
+    document.getElementById("clock").innerText =
+        hours + ":" + minutes + ":" + seconds + ampm;
+
+
+    const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+    };
+
+    document.getElementById("date").innerText =
+        now.toLocaleDateString("en-IN", options);
+}
+
+
+function toggleFormat() {
+
+    is24Hour = !is24Hour;
+
+    updateClock();
+}
+
+
+function toggleTheme() {
+
+    document.body.classList.toggle("light");
+}
+
+
+function copyTime() {
+
+    const time =
+        document.getElementById("clock").innerText;
+
+    navigator.clipboard.writeText(time);
+
+    alert("Time copied: " + time);
+}
+
+
+updateClock();
+
+setInterval(updateClock, 1000);
+
+</script>
 
 </body>
 </html>
